@@ -1,0 +1,22 @@
+# Credenciais: o .env de verdade fica em ~/.config/skills/extrato-btg/.env, nunca aqui.
+.env
+.env.*
+!env.exemplo
+
+# Extratos e dados financeiros, caso alguém copie para cá por engano
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.ofx
+*.json
+*.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema
+.DS_Store

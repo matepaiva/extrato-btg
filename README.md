@@ -23,15 +23,47 @@ Skill para o [Claude Code](https://claude.com/claude-code) que puxa todo mês o 
 - **Linux** com Python 3 e systemd (o agendamento usa um timer de usuário).
 - Claude Code (opcional: os scripts também rodam sozinhos pela linha de comando).
 
-## Instalação
+## Instalação no Claude Code
+
+O Claude Code carrega como skill pessoal toda pasta dentro de `~/.claude/skills/` que tenha um `SKILL.md`. Instalar é só colocar esta pasta lá, com o nome `extrato-btg`. Vale tanto para o Claude Code no terminal quanto no app desktop.
+
+**1. Baixe a skill para a pasta de skills**
+
+Com git (recomendado, porque depois dá para atualizar com `git pull`):
 
 ```bash
+mkdir -p ~/.claude/skills
 git clone https://github.com/matepaiva/extrato-btg ~/.claude/skills/extrato-btg
 ```
 
-Depois siga o passo a passo em [CONFIGURAR.md](CONFIGURAR.md): conectar o BTG no Meu Pluggy, pegar as credenciais e o Item ID, preencher o `.env`, configurar o Gmail e ativar o agendamento. Leva uns 30 minutos.
+Sem git: na página do repositório, clique em **Code → Download ZIP**, descompacte e renomeie a pasta para `extrato-btg` (o GitHub entrega como `extrato-btg-main`). Depois mova para `~/.claude/skills/`, de forma que o arquivo fique em `~/.claude/skills/extrato-btg/SKILL.md`.
 
-Com a skill instalada, dá para pedir ao Claude Code coisas como "puxa o extrato do BTG de outubro", "reenvia o extrato de novembro para a contabilidade" ou "o envio do dia 2 rodou?".
+**2. Abra uma nova sessão do Claude Code**
+
+As skills são lidas quando a sessão começa, então uma sessão que já estava aberta não vê a skill nova. Para conferir, pergunte ao Claude "quais skills você tem?" e veja se `extrato-btg` aparece.
+
+**3. Configure as contas (uma vez)**
+
+Siga o passo a passo em [CONFIGURAR.md](CONFIGURAR.md): conectar o BTG no Meu Pluggy, pegar as credenciais e o Item ID, preencher o `.env`, configurar o Gmail e ativar o agendamento. Leva uns 30 minutos. Também dá para pedir ao Claude "me ajuda a configurar a skill extrato-btg" e ir fazendo junto com ele; login, senhas e aprovações no banco ficam sempre com você.
+
+**4. Use**
+
+O Claude usa a skill sozinho quando o pedido combina com ela. Por exemplo:
+
+- "puxa o extrato do BTG de outubro"
+- "reenvia o extrato de novembro para a contabilidade"
+- "o envio do dia 2 rodou?"
+- "a conexão do Meu Pluggy venceu, me ajuda a renovar"
+
+Também dá para chamar pelo nome digitando `/extrato-btg`.
+
+**Atualizar**
+
+```bash
+git -C ~/.claude/skills/extrato-btg pull
+```
+
+Suas credenciais e extratos não são afetados, porque ficam fora desta pasta.
 
 ## Uso pela linha de comando
 

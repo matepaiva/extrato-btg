@@ -12,7 +12,7 @@ Tudo que envolve login, senha, aceitar termos ou aprovar no banco é feito pelo 
 ## Como as peças se encaixam
 
 ```
-App do BTG ──(Open Finance, você aprova)──> Meu Pluggy ──(conector "MeuPluggy")──> Dashboard Pluggy (aplicação Demo) ──API──> extrato.py
+App do BTG ──(Open Finance, você aprova)──> Meu Pluggy ──(conector "MeuPluggy")──> Dashboard Pluggy (aplicação Demo) ──API──> statement.py
 ```
 
 Uma pessoa física não consegue chamar o Open Finance direto: só instituições autorizadas pelo Banco Central. O **Meu Pluggy** é a carteira gratuita da Pluggy que guarda a conexão com o banco; o **Dashboard da Pluggy** dá as credenciais de API; o conector **MeuPluggy** liga os dois. Para uso próprio não há custo.
@@ -49,18 +49,18 @@ A API **não lista** as conexões de quem usa o Meu Pluggy (`/items` responde 40
 6. Marque o **círculo** ao lado de **BTGPactual Empresas** (o botão só ativa depois disso) → **Autorizar**.
 7. De volta ao dashboard, o item aparece em **Itens Conectados** como "MeuPluggy – Atualizado". Ao clicar nele:
    - o **Item ID** é o código longo (formato `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`) mostrado no card, e também aparece na barra de endereço como `?itemId=...`;
-   - em **Contas Bancárias** aparecem as contas do BTG Empresas com número e saldo. O número da conta que você quer no extrato, **exatamente como aparece ali** (ex.: `01234567-8`), vai em `BTG_CONTA`. Se houver mais de uma conta, só a de `BTG_CONTA` entra no extrato.
+   - em **Contas Bancárias** aparecem as contas do BTG Empresas com número e saldo. O número da conta que você quer no extrato, **exatamente como aparece ali** (ex.: `01234567-8`), vai em `BTG_ACCOUNT`. Se houver mais de uma conta, só a de `BTG_ACCOUNT` entra no extrato.
 
 ## 4. Preencher o .env
 
 ```bash
 mkdir -p -m 700 ~/.config/skills/extrato-btg
-cp ~/.claude/skills/extrato-btg/env.exemplo ~/.config/skills/extrato-btg/.env
+cp ~/.claude/skills/extrato-btg/env.example ~/.config/skills/extrato-btg/.env
 chmod 600 ~/.config/skills/extrato-btg/.env
 xdg-open ~/.config/skills/extrato-btg/.env   # ou abra no editor que preferir
 ```
 
-Preencha tudo, **menos** `GMAIL_APP_PASSWORD` (passo 6). `EMAIL_CONTABIL` é o e-mail da contabilidade que recebe o extrato; `SEU_EMAIL` precisa ser um Gmail (é ele que envia).
+Preencha tudo, **menos** `GMAIL_APP_PASSWORD` (passo 6). `ACCOUNTANT_EMAIL` é o e-mail da contabilidade que recebe o extrato; `YOUR_EMAIL` precisa ser um Gmail (é ele que envia).
 
 ## 5. Instalar o Python do script
 
@@ -77,17 +77,17 @@ O script envia pelo seu Gmail usando uma **senha de app** (não é a senha da co
 2. Abra https://myaccount.google.com/apppasswords, dê um nome (ex.: "extrato BTG") e crie. Aparecem 16 letras.
 3. Rode num terminal e cole as 16 letras quando pedir (nada aparece na tela enquanto cola):
    ```bash
-   bash ~/.claude/skills/extrato-btg/scripts/salvar-senha-gmail.sh
+   bash ~/.claude/skills/extrato-btg/scripts/save-gmail-password.sh
    ```
    Ele salva no `.env` e testa o login, sem enviar e-mail. Deve terminar com "Login OK".
 
 ## 7. Primeiro teste
 
 ```bash
-~/extratos-btg/.venv/bin/python ~/.claude/skills/extrato-btg/scripts/extrato.py --teste
+~/extratos-btg/.venv/bin/python ~/.claude/skills/extrato-btg/scripts/statement.py --test
 ```
 
-Gera o mês passado e manda **só para `SEU_EMAIL`**, com "[TESTE]" no assunto. Abra o PDF e a planilha Excel anexados e confira.
+Gera o mês passado e manda **só para `YOUR_EMAIL`**, com "[TESTE]" no assunto. Abra o PDF e a planilha Excel anexados e confira.
 
 Na primeira vez não existe mês anterior registrado, então a conferência de saldo inicial não tem com o que comparar. Faça uma vez a conferência independente: abra o app do BTG, veja o **saldo de hoje** da conta e compare com o saldo que o dashboard mostra (passo 3.7). Se bater, os dados estão certos. A partir do segundo mês o script compara sozinho com o mês anterior.
 

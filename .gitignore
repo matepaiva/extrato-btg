@@ -1,9 +1,9 @@
-# Credenciais: o .env de verdade fica em ~/.config/skills/extrato-btg/.env, nunca aqui.
+# Credentials: the real .env lives in ~/.config/skills/extrato-btg/.env, never here.
 .env
 .env.*
-!env.exemplo
+!env.example
 
-# Extratos e dados financeiros, caso alguém copie para cá por engano
+# Statements and financial data, in case someone copies them here by mistake
 *.pdf
 *.xlsx
 *.xls
@@ -18,5 +18,5 @@ __pycache__/
 .venv/
 venv/
 
-# Sistema
+# OS
 .DS_Store

@@ -1,50 +1,55 @@
 ---
 name: extrato-btg
-description: Extrato mensal de uma conta BTG Empresas via Meu Pluggy (Open Finance), em PDF conferido ao centavo, com envio automático por e-mail à contabilidade todo dia 2. Use quando o usuário pedir extrato do BTG, saldo/movimentação de um mês da empresa, reenviar extrato para a contabilidade, conferir se o envio automático do dia 2 rodou, configurar isso pela primeira vez, ou quando a conexão do Meu Pluggy/Open Finance com o BTG vencer ou der erro.
+description: Monthly bank statement for a BTG Empresas (Brazilian business) account via Meu Pluggy / Open Finance, as PDF and Excel checked to the cent, emailed automatically to the accountant on the 2nd of every month. Use when the user asks for the BTG statement (extrato), a month's balance or transactions for the company, to resend a statement to the accountant (contabilidade), whether the automatic run on the 2nd worked, to set this up for the first time, or when the Meu Pluggy / Open Finance connection to BTG expires or fails.
 ---
 
-# Extrato mensal BTG Empresas
+# Monthly BTG Empresas statement
 
-## O que existe
+The user is Brazilian: talk to them in Portuguese. Everything the accountant reads (PDF, Excel, email) is in Brazilian Portuguese on purpose.
 
-- Dados: Meu Pluggy (meu.pluggy.ai) → conector "MeuPluggy" na aplicação Demo do Dashboard Pluggy (dashboard.pluggy.ai) → API `api.pluggy.ai`. Gratuito para uso próprio.
-- Configuração e credenciais: `~/.config/skills/extrato-btg/.env` (chmod 600), fora da skill. Modelo com todos os campos: `env.exemplo` nesta pasta. Nunca mostrar os valores no chat.
-- Só a conta definida em `BTG_CONTA` entra no extrato, no PDF e no e-mail. Qualquer outra conta da mesma conexão é ignorada e não é mencionada.
-- Scripts (nesta skill): `scripts/extrato.py` e `scripts/salvar-senha-gmail.sh`. Rodam com o Python do venv `~/extratos-btg/.venv` (precisa de `reportlab` e `openpyxl`).
-- Saídas em `~/extratos-btg/`: `AAAA-MM_extrato-BTG-Empresas.pdf`, `AAAA-MM_extrato-BTG-Empresas.xlsx` (abas Resumo e Lançamentos, valores numéricos), `AAAA-MM_conta-<numero>.csv`, `AAAA-MM_resumo.txt`; `saldos.json` (saldo final de cada mês) e `enviados.json` (meses já enviados à contabilidade).
-- Senha de app do Gmail: o próprio usuário roda `bash ~/.claude/skills/extrato-btg/scripts/salvar-senha-gmail.sh` num terminal (abrir com run_in_terminal; ele cola a senha, o Claude nunca vê). O script testa o login sem enviar nada.
+## What exists
 
-## Configurar pela primeira vez
+- Data: Meu Pluggy (meu.pluggy.ai) → "MeuPluggy" connector in the Demo application of the Pluggy Dashboard (dashboard.pluggy.ai) → `api.pluggy.ai`. Free for personal use.
+- Config and credentials: `~/.config/skills/extrato-btg/.env` (chmod 600), outside the skill folder. Template with every field: `env.example` in this folder. Never show the values in chat.
+- Only the account in `BTG_ACCOUNT` goes into the statement, PDF and email. Any other account in the same connection is ignored and never mentioned.
+- Scripts (in this skill): `scripts/statement.py` and `scripts/save-gmail-password.sh`. They run with the venv Python at `~/extratos-btg/.venv` (needs `reportlab` and `openpyxl`).
+- Output in `~/extratos-btg/`: `YYYY-MM_extrato-BTG-Empresas.pdf`, `YYYY-MM_extrato-BTG-Empresas.xlsx` (sheets Resumo and Lançamentos, numeric values), `YYYY-MM_conta-<number>.csv`, `YYYY-MM_resumo.txt`; `saldos.json` (closing balance of each month) and `enviados.json` (months already sent to the accountant).
+- Gmail app password: the user runs `bash ~/.claude/skills/extrato-btg/scripts/save-gmail-password.sh` in a terminal themselves (open it with run_in_terminal; they paste the password, Claude never sees it). It tests the login without sending anything.
 
-Passo a passo completo, tela por tela, em `CONFIGURAR.md` (nesta pasta). Quando o usuário for configurar do zero, seguir esse arquivo e guiá-lo; login, termos, aprovação no BTG e senhas são sempre feitos por ele. Resumo:
+## First-time setup
 
-1. Meu Pluggy: conectar **BTGPactual Empresas** (aba Empresas) e aprovar no app do BTG.
-2. Dashboard Pluggy → Aplicações → Demo: copiar Client ID e Client Secret.
-3. Demo → Conectar Conta → conector **MeuPluggy** → autorizar → copiar o Item ID (a API não lista itens do Meu Pluggy: dá 403) e o número da conta.
-4. `.env` a partir do `env.exemplo`; venv com reportlab e openpyxl; senha de app do Gmail via `salvar-senha-gmail.sh`.
-5. `--teste`, conferência do saldo de hoje no app do BTG, e ativar o timer.
+Full screen-by-screen guide in `CONFIGURAR.md` (pt-BR, because the BTG and Meu Pluggy screens are in Portuguese). When the user is setting up from scratch, follow it and guide them; logins, terms, BTG approval and passwords are always done by the user. Summary:
 
-## Comandos
+1. Meu Pluggy: connect **BTGPactual Empresas** (Empresas tab) and approve in the BTG app.
+2. Pluggy Dashboard → Applications → Demo: copy Client ID and Client Secret.
+3. Demo → Conectar Conta → **MeuPluggy** connector → authorize → copy the Item ID (the API does not list Meu Pluggy items: 403) and the account number.
+4. `.env` from `env.example`; venv with reportlab and openpyxl; Gmail app password via `save-gmail-password.sh`.
+5. `--test`, compare today's balance in the BTG app with Pluggy, enable the timer.
+
+## Commands
 
 ```bash
-~/extratos-btg/.venv/bin/python ~/.claude/skills/extrato-btg/scripts/extrato.py AAAA-MM            # só gera
-~/extratos-btg/.venv/bin/python ~/.claude/skills/extrato-btg/scripts/extrato.py AAAA-MM --teste    # gera e manda só para SEU_EMAIL
-~/extratos-btg/.venv/bin/python ~/.claude/skills/extrato-btg/scripts/extrato.py --enviar           # mês passado; envia à contabilidade se tudo conferir
+~/extratos-btg/.venv/bin/python ~/.claude/skills/extrato-btg/scripts/statement.py YYYY-MM           # only generate
+~/extratos-btg/.venv/bin/python ~/.claude/skills/extrato-btg/scripts/statement.py YYYY-MM --test    # generate and email only YOUR_EMAIL
+~/extratos-btg/.venv/bin/python ~/.claude/skills/extrato-btg/scripts/statement.py --send            # last month; email the accountant if every check passes
 ```
 
-Sem mês = mês anterior completo. `--enviar` nunca reenvia um mês que está em `enviados.json`; para reenviar de propósito, pedir confirmação explícita ao usuário e enviar pelo Gmail com o PDF anexado (ou tirar o mês de `enviados.json` e rodar de novo).
+No month = last full month. `--send` never resends a month listed in `enviados.json`. To resend on purpose, get explicit confirmation from the user, then email the files through Gmail (or remove the month from `enviados.json` and run again).
 
-## Agendamento
+## Schedule
 
-systemd user timer `extrato-btg.timer` → todo dia 2 às 09:00, `Persistent=true` (se o PC estiver desligado, roda quando ligar). Executa `extrato.py --enviar`.
+systemd user timer `extrato-btg.timer` → every 2nd at 09:00, `Persistent=true` (if the computer is off, it runs at the next login). Runs `statement.py --send`.
 
 `~/.config/systemd/user/extrato-btg.service`:
 ```ini
 [Unit]
-Description=Extrato mensal BTG Empresas
+Description=Monthly BTG Empresas statement
+Wants=network-online.target
+After=network-online.target
 [Service]
 Type=oneshot
-ExecStart=%h/extratos-btg/.venv/bin/python -I %h/.claude/skills/extrato-btg/scripts/extrato.py --enviar
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do getent hosts api.pluggy.ai >/dev/null && exit 0; sleep 10; done; exit 0'
+ExecStart=%h/extratos-btg/.venv/bin/python -I %h/.claude/skills/extrato-btg/scripts/statement.py --send
 ```
 `~/.config/systemd/user/extrato-btg.timer`:
 ```ini
@@ -55,28 +60,28 @@ RandomizedDelaySec=5min
 [Install]
 WantedBy=timers.target
 ```
-Ativar: `systemctl --user daemon-reload && systemctl --user enable --now extrato-btg.timer`.
+Enable: `systemctl --user daemon-reload && systemctl --user enable --now extrato-btg.timer`.
 
-- Status: `systemctl --user list-timers extrato-btg.timer` e `journalctl --user -u extrato-btg.service -n 50`.
-- Com conferência ok: e-mail para `EMAIL_CONTABIL` com cópia para `SEU_EMAIL`, com o PDF e o Excel anexados.
-- Com falha: nada vai para a contabilidade; `SEU_EMAIL` recebe "⚠️ Extrato BTG NÃO enviado à contabilidade" com o motivo.
+- Status: `systemctl --user list-timers extrato-btg.timer` and `journalctl --user -u extrato-btg.service -n 50`.
+- Checks pass: email to `ACCOUNTANT_EMAIL`, Cc `YOUR_EMAIL`, with PDF and Excel attached.
+- Checks fail: nothing goes to the accountant; `YOUR_EMAIL` gets "⚠️ Extrato BTG NÃO enviado à contabilidade" with the reason.
 
-## Conferências (o script para sem gerar nada se falhar)
+## Checks (the script stops without writing anything if one fails)
 
-1. Conexão do item com status UPDATED e sincronizada há < 36 h.
-2. Sem lançamento duplicado ou fora do mês; soma das partes = total.
-3. Saldo inicial do mês = saldo final do mês anterior registrado em `saldos.json`.
-4. Mês já terminado.
+1. Item status UPDATED and synced less than 36 h ago.
+2. No duplicate transaction and none outside the month; sum of the parts = total.
+3. Opening balance of the month = previous month's closing balance recorded in `saldos.json`.
+4. The month is over.
 
-Saldo final = saldo atual − lançamentos depois do mês; saldo inicial = saldo final − movimento do mês. Tudo em Decimal.
+Closing balance = current balance − transactions after the month; opening balance = closing − net movement. All Decimal.
 
-## Regras
+## Rules
 
-- **Números nunca podem sair errados.** Nunca escrever valor, soma ou contagem de cabeça. Todo número mostrado no chat vem de cálculo feito por código sobre o CSV/API, inclusive em resumos e tabelas. Na dúvida, recalcular.
-- PDF e Excel são para terceiros: nada de notas técnicas (ex.: linha de "conferência") neles. Os dois têm sempre o mesmo conteúdo; ao mudar um, mudar o outro.
-- E-mail à contabilidade: assunto `Extrato BTG Empresas – <mês>/<ano> – <EMPRESA_NOME_ASSUNTO>`; corpo curto citando conta, período, empresa e CNPJ; assinatura `SEU_NOME`.
-- Para conferir o saldo de forma independente, pedir ao usuário o saldo **de hoje** no app do BTG (mais fácil que saldo de data passada) e comparar com o `balance` da conta no Pluggy.
+- **Numbers must never be wrong.** Never write an amount, sum or count from memory. Every number shown in chat comes from code run on the CSV/API, including summaries and tables. When in doubt, recompute.
+- PDF and Excel are for third parties: no technical notes (e.g. a "conferência" line) in them. Both always have the same content; when changing one, change the other.
+- Email to the accountant: subject `Extrato BTG Empresas – <mês>/<ano> – <COMPANY_NAME_SUBJECT>`; short body with account, period, company and CNPJ; signed `YOUR_NAME`.
+- To check the balance independently, ask the user for **today's** balance in the BTG app (easier than a past date) and compare with the account `balance` in Pluggy.
 
-## Quando a conexão vencer (aviso "conexão do BTG não está em dia")
+## When the connection expires ("conexão do BTG não está em dia")
 
-O consentimento Open Finance vale até 12 meses. O usuário abre meu.pluggy.ai → Conexões → BTG Empresas → renovar/reconectar (a aprovação no app do BTG é dele). Se o item mudar de ID, no Dashboard Pluggy → aplicação Demo → Conectar Conta → conector **MeuPluggy** → autorizar → copiar o novo Item ID para `PLUGGY_ITEM_ID` no `.env`. Depois rodar `extrato.py --enviar` para o mês pendente.
+Open Finance consent lasts up to 12 months. The user opens meu.pluggy.ai → Conexões → BTG Empresas → renew/reconnect (BTG app approval is theirs). If the item ID changes: Pluggy Dashboard → Demo → Conectar Conta → **MeuPluggy** connector → authorize → copy the new Item ID into `PLUGGY_ITEM_ID` in `.env`. Then run `statement.py --send` for the pending month.
